@@ -325,7 +325,9 @@ static inline int wait_for_random_bytes(void)
 }
 #endif
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0) && LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) && !defined(ISRHEL8)
+#if 0 /* disabled: kernel 4.14.336 provides rng_is_initialized() natively (include/linux/random.h);
+        * the version.h sublevel is clamped at 255, so version guards cannot see 4.14.285+.
+        * Original guard: LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0) && >= KERNEL_VERSION(4, 2, 0) && !ISRHEL8 */
 #include <linux/random.h>
 #include <linux/slab.h>
 struct rng_is_initialized_callback {
@@ -704,7 +706,9 @@ static inline void *skb_put_data(struct sk_buff *skb, const void *data, unsigned
 #endif
 #endif
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 17, 0)
+#if 0 /* disabled: kernel 4.14.336 provides le32_to_cpu_array/cpu_to_le32_array natively
+        * (include/linux/byteorder/generic.h); version.h clamp hides it from guards.
+        * Original guard: LINUX_VERSION_CODE < KERNEL_VERSION(4, 17, 0) */
 static inline void le32_to_cpu_array(u32 *buf, unsigned int words)
 {
 	while (words--) {
