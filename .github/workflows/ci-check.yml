@@ -1,7 +1,7 @@
-name: March cycle (20.0) full build (artifact only, never a release)
+name: March cycle full build (artifact only, never a release)
 on:
   push:
-    branches: [lawrun_boot_20.0]
+    branches: [lawrun_boot_mar]
   workflow_dispatch:
 jobs:
   build:
