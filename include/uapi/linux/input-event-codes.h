@@ -698,6 +698,12 @@
 
 /* We avoid low common keys in module aliases so they don't get huge. */
 #define KEY_MIN_INTERESTING	KEY_MUTE
+/* AI KEY */
+/* Xiaomi info key (cepheus touch) */
+#define BTN_INFO			0x152
+
+#define KEY_AI			0x2b1
+
 #define KEY_MAX			0x2ff
 #define KEY_CNT			(KEY_MAX+1)
 
