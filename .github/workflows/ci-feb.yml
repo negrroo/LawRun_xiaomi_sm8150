@@ -1,0 +1,43 @@
+name: February cycle full build (artifact only, never a release)
+on:
+  push:
+    branches: [lawrun_boot_feb]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: KernelSU
+        run: |
+          rm -f KernelSU
+          git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next KernelSU
+          echo 'ccflags-y += -std=gnu99' >> KernelSU/kernel/Makefile
+          rm -f drivers/kernelsu
+          ln -sfn ../KernelSU/kernel drivers/kernelsu
+          test -f drivers/kernelsu/Kconfig
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-14 lld-14 llvm-14 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev zip python3 ccache
+      - name: Build
+        run: |
+          export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER=negrroo KBUILD_BUILD_HOST=lawrun
+          M="make O=out ARCH=arm64 CC=clang-14 LD=ld.lld-14 AR=llvm-ar-14 NM=llvm-nm-14 OBJCOPY=llvm-objcopy-14 OBJDUMP=llvm-objdump-14 STRIP=llvm-strip-14 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
+          $M LawRun_defconfig
+          scripts/config --file out/.config -d CC_WERROR
+          scripts/config --file out/.config --set-str LOCALVERSION "~LawRun*cicheck*!!negrroo!!"
+          scripts/config --file out/.config -d LOCALVERSION_AUTO
+          yes '' | $M oldconfig
+          $M -j$(nproc) KCFLAGS='-w -Wno-error' Image.gz dtbs 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+          ls -la out/arch/arm64/boot/Image.gz
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feb-image
+          path: |
+            out/arch/arm64/boot/Image.gz
+            build.log
