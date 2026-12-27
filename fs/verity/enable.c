@@ -12,6 +12,7 @@
 #include <linux/pagemap.h>
 #include <linux/signal.h>
 #include <linux/uaccess.h>
+#include <linux/sched/signal.h>
 
 static int build_merkle_tree_level(struct inode *inode, unsigned int level,
 				   u64 num_blocks_to_hash,
